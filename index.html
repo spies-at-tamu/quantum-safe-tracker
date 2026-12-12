@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum-Safe Web Tracker</title>
+<meta name="description" content="Which websites will Chrome stop trusting on 15 March 2027? A daily check of about 15,000 sites for post-quantum key exchange and P-256 keys in their certificate chains, by the SPIES Lab at Texas A&amp;M University.">
+<meta name="author" content="Mengxiao Wang, Nitesh Saxena, SPIES Lab, Texas A&amp;M University">
+<meta property="og:title" content="Quantum-Safe Web Tracker">
+<meta property="og:description" content="A daily check of about 15,000 websites: post-quantum key exchange, P-256 certificate chains, and the sites Chrome will stop trusting on 15 March 2027.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://spies-at-tamu.github.io/quantum-safe-tracker/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/atom+xml" title="Daily changes" href="feed.xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap head-row">
+    <div class="brand-box">
+      <a class="brand" href="./"><img src="icon.svg" alt="" width="22" height="22">Quantum-Safe Web Tracker</a>
+      <p class="authors"><b>Mengxiao Wang</b> and <b>Nitesh Saxena</b><span>, <a href="https://spies.engr.tamu.edu/">SPIES Lab</a>, Texas A&amp;M University</span></p>
+    </div>
+    <nav class="head-nav" aria-label="Site">
+      <a href="#check">Check a site</a>
+      <a href="#follow">Follow</a>
+      <a href="#method">Method</a>
+    </nav>
+  </div>
+</header>
+
+<div class="pqw" id="pqw" data-src="data.json" data-api="https://quantum-safe-tracker-api.onrender.com">
+
+<section class="intro">
+  <div class="wrap">
+    <h1><span data-k="banner_block">…</span> of the <span data-k="banner_ok">…</span> sites that answered our daily check will show a full-page certificate warning in Chrome from 15&nbsp;March&nbsp;2027, unless they move to a certificate chain without a P-256 CA key before then.</h1>
+    <p class="lede">Among them are <span data-k="banner_examples">…</span>. On the other side of the problem, <span data-k="banner_pq">…</span> of the sites already use a post-quantum key exchange. <span id="qst-pqcert">None has a post-quantum certificate, because no public CA issues them yet.</span></p>
+    <p class="byline">Measured by Mengxiao Wang and Nitesh Saxena at the SPIES Lab, Texas A&amp;M University. Last scan: <span data-k="scan_time">…</span>. We make one TLS handshake with each of a site's two names (example.com and www.example.com), and two more only if it fails; this is not a security audit (<a href="#limits">what the scan does not show</a>).</p>
+    <p class="byline">Follow it: a <a href="#follow">weekly summary by email</a>, daily changes as a <a href="feed.xml">feed</a>, or <a href="#follow">ask us to follow your site</a>.</p>
+    <p class="stale" id="qst-stale" hidden></p>
+
+    <form class="check" id="check" autocomplete="off">
+      <label for="pqw-q">Check a site</label>
+      <div class="check-row">
+        <input id="pqw-q" type="search" placeholder="github.com" spellcheck="false" autocapitalize="off">
+        <button type="submit">Check</button>
+      </div>
+      <p class="hint">Typing searches the <span data-k="panel_size">…</span> sites in our daily list.<span class="pqw-live-only" hidden> Press Check to test any site now.</span></p>
+      <div id="pqw-results" aria-live="polite"></div>
+      <div id="pqw-live" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
+
+<section class="clock" aria-label="Time left">
+  <div class="wrap clock-grid">
+    <div>
+      <p class="clock-lab">Time left until Chrome plans to stop trusting P-256 CA keys</p>
+      <p class="clock-num" id="qst-cd">…</p>
+      <p class="clock-date">15 March 2027, 00:00 UTC<span id="qst-cutoff-local"></span></p>
+    </div>
+    <div>
+      <div class="bar"><p><span>Time gone since Chrome's announcement on 3 December</span><b id="qst-time-pct">…</b></p><div class="track"><i id="qst-time-fill" class="t"></i></div></div>
+      <div class="bar"><p><span>Net drop in affected sites since 7 December, when the current count began</span><b id="qst-mig-pct">…</b></p><div class="track"><i id="qst-mig-fill" class="m"></i></div><p class="bar-note" id="qst-mig-moves"></p></div>
+      <p class="verdict" id="qst-verdict">…</p>
+    </div>
+  </div>
+</section>
+
+<nav class="toc" id="qst-toc" aria-label="On this page"><div class="wrap"><a href="#overview">Latest scan</a><a href="#kex">Key exchange</a><a href="#countries">Countries</a><a href="#top1000">Top 1,000</a><a href="#others">Other trackers</a><a href="#timeline">Timeline</a><a href="#signers">Who asked</a><a href="#p256-cas">CAs</a><a href="#renewal">Renewals</a><a href="#changes">Changes</a><a href="#follow">Follow</a><a href="#progress">Progress</a><a href="#hosting">CDNs</a><a href="#top-p256">P-256 sites</a><a href="#larger-scans">Larger scans</a><a href="#fix">If you are affected</a><a href="#who-fixes">Who has to act</a><a href="#limits">Limits</a><a href="#method">Method</a></div></nav>
+
+<main class="wrap">
+
+<section class="sec" id="overview">
+  <h2>Latest scan</h2>
+  <p class="prose">A post-quantum key exchange protects traffic that someone records today and decrypts years later. It does not stop someone who can forge a site's certificate; for that, sites need post-quantum certificates. A site's own key also does not help if a CA above it signs with P-256: <span data-k="chain_only">…</span> sites have a certificate key that is not P-256 and still lose Chrome's trust because of the CA that signed it.</p>
+  <div class="tablewrap"><table class="pqw-table" id="pqw-groups">
+  <thead><tr><th>Sites</th><th class="n">Answered</th><th class="n">Post-quantum key exchange</th><th class="n">Can be recorded now, decrypted later</th><th class="n">P-256 in the chain</th><th class="n">Lose Chrome's trust</th></tr></thead>
+  <tbody></tbody></table></div>
+  <p class="note">Post-quantum site certificates (ML-DSA) seen in the latest scan: <span data-k="pq_certs">…</span>.</p>
+  <p class="note" data-k="cipher_note" hidden></p>
+</section>
+
+<section class="sec" id="kex">
+  <h2>Key exchange and RSA in detail</h2>
+  <p class="prose" id="pqw-kex-lede">…</p>
+  <div class="tablewrap"><table class="pqw-table" id="pqw-kex">
+  <thead><tr><th>Key exchange</th><th class="n">Sites</th><th class="n">Share</th><th class="n">On TLS 1.2</th><th class="n">RSA certificate key</th><th class="n">P-256 in the chain</th></tr></thead>
+  <tbody></tbody></table></div>
+  <p class="note" id="pqw-kex-rsa"></p>
+  <p class="note" id="pqw-kex-tls"></p>
+</section>
+
+<section class="sec" id="countries">
+  <h2>Country by country</h2>
+  <p class="prose">For each of 41 countries we check the 1,000 sites that Chrome users in that country load most, taken from the Chrome UX Report (<span data-k="crux_month">…</span>). This shows what people in each country actually connect to, including sites run from abroad. A site popular in several countries counts in each of them.</p>
+  <div class="seg" role="group" aria-label="Map shows" id="map-mode"><button type="button" class="on" data-m="pq_lock">Post-quantum key exchange</button><button type="button" data-m="ca_p256">Lose Chrome's trust on 15 March</button></div>
+  <div class="pqw-chart" id="pqw-map" role="img" aria-label="World map of the share of popular sites per country"></div>
+  <div class="pqw-legend" id="map-legend"></div>
+  <details class="details"><summary>Show as a table</summary><div class="tablewrap"><table class="pqw-table" id="pqw-countries"><thead><tr><th>Country</th><th class="n">Sites answered</th><th class="n">Post-quantum key exchange</th><th class="n">P-256 in the chain</th><th class="n">Lose Chrome's trust</th></tr></thead><tbody></tbody></table></div></details>
+  <p class="note" id="pqw-countries-note"></p>
+</section>
+
+<section class="sec" id="top1000">
+  <h2>The 1,000 most popular sites</h2>
+  <p class="prose">Each square is one site, in <a href="https://tranco-list.eu/">Tranco</a> order from the top left. Point at a square to see which site it is, or click it to look the site up.</p>
+  <div class="wf-bar">
+    <div class="wf-legend" id="wf-legend"></div>
+    <div class="seg" role="group" aria-label="Order"><button type="button" class="on" data-sort="rank">By rank</button><button type="button" data-sort="grade">By grade</button></div>
+  </div>
+  <div class="waffle" id="pqw-waffle" role="img" aria-label="Grades of the 1,000 most popular sites"></div>
+  <p class="note">Grades are defined <a href="#grades">below</a>. A dark ring marks a site Chrome will stop trusting on 15 March 2027.</p>
+</section>
+
+<section class="sec" id="others">
+  <h2>How this tracker differs from others</h2>
+  <p class="prose">Several projects measure post-quantum TLS. Almost all of them check the key exchange, which protects traffic that someone records now and decrypts later. A few also show the key in the site's own certificate, but none of the site-by-site trackers we found checks the CA certificates above it. That part decides whether Chrome keeps trusting a site after 15 March 2027, and it is what this tracker follows every day.</p>
+  <div class="tablewrap"><table class="pqw-table" id="pqw-others">
+  <thead><tr><th>Tracker</th><th>What it checks</th><th>Sites</th><th>How often</th><th>Checks CA keys</th></tr></thead>
+  <tbody>
+  <tr class="us"><td>This tracker</td><td>Key exchange, certificate key and the key of every CA certificate in the chain</td><td>Tranco top 10,000 and every .edu, .gov and .mil domain in the top 1,000,000; top 100,000 weekly</td><td>Daily</td><td>Yes</td></tr>
+  <tr><td><a href="https://radar.cloudflare.com/post-quantum">Cloudflare Radar</a></td><td>Key exchange, from browsers to Cloudflare and from Cloudflare to the servers behind it; also a check of any website</td><td>Requests that pass through Cloudflare, and the servers Cloudflare connects to</td><td>Continuous</td><td>No</td></tr>
+  <tr><td><a href="https://apitracker.io/post-quantum">API Tracker</a></td><td>Key exchange</td><td>API hosts of the 1,000 most popular sites with a public API</td><td>Daily</td><td>No</td></tr>
+  <tr><td><a href="https://www.postquantumsecurity.org/trackers/bank-adoption.html">PostQuantumSecurity.org</a></td><td>Key exchange</td><td>Homepages and login pages of the 100 largest banks</td><td>Monthly</td><td>No</td></tr>
+  <tr><td><a href="https://www.f5.com/labs/articles/2026-state-of-pqc-on-the-web">F5 Labs</a></td><td>Key exchange, certificate lifetime and chain length</td><td>Tranco top 1,000,000</td><td>Yearly report</td><td>No</td></tr>
+  <tr><td><a href="https://www.cryptagion.io/resources/eu-ml-kem-adoption-2026">CRYPTAGION</a></td><td>Key exchange and certificate algorithm</td><td>380 European companies, banks and public bodies</td><td>Once</td><td>No</td></tr>
+  <tr><td><a href="https://ctlogs.dev/blog/post-quantum-tls-certificates">ctlogs.dev</a> and <a href="https://labs.cloudsecurityalliance.org/research/csa-research-note-chrome-p256-ca-distrust-pki-dependency-202/">CSA</a> analyses</td><td>Which CAs signed newly issued certificates (ctlogs.dev: P-256 CAs signed 27.5% of November's certificates)</td><td>Certificates in Certificate Transparency logs, not live sites</td><td>Once</td><td>Yes</td></tr>
+  <tr><td>DigiCert, Wiz and testomato checkers</td><td>Key exchange; testomato also shows the certificate key</td><td>One site at a time</td><td>When you ask</td><td>No</td></tr>
+  </tbody></table></div>
+  <div class="three">
+    <div>
+      <h3>What we found no one else doing</h3>
+      <ul class="plain">
+      <li>Checking, site by site and every day, the key of every CA certificate in the chain each site serves, and marking the chains Chrome will stop trusting on 15 March 2027.</li>
+      <li>Following each site's certificate chain every day, so a site that moves to a new chain shows up in the next day's changes. A move can be undone at the next renewal, for example when a CDN switches between certificates it holds for the site.</li>
+      <li>Naming the CA certificates whose P-256 keys affect the most sites.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What others do that we also do</h3>
+      <ul class="plain">
+      <li>Key exchange for every site, split by CDN, large cloud and own servers (as F5 Labs and CRYPTAGION do).</li>
+      <li>A check of any site on request (as Cloudflare Radar, DigiCert, Wiz and testomato do).</li>
+      <li>A dated timeline with sources, and the companies in the joint statement (as API Tracker does).</li>
+      <li>The method and its limits on the same page (as API Tracker and PostQuantumSecurity.org do).</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What others do that we do not</h3>
+      <ul class="plain">
+      <li>Shares of real traffic instead of shares of sites, and the connection from Cloudflare to each site's own server (Cloudflare Radar).</li>
+      <li>A longer history. Radar's monthly series starts in October 2025; ours starts on 5 December 2026 (6 December for the current method), and this page shows the last two weeks.</li>
+      <li>API hosts and login pages, where a company can differ from its homepage (API Tracker, PostQuantumSecurity.org).</li>
+      <li>Results by industry (F5 Labs, PostQuantumSecurity.org), and data to download (CRYPTAGION, PostQuantumSecurity.org).</li>
+      <li>Results for browsers other than Chrome on this page. We measure other browsers for our research and can share more with requesters case by case.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">Trackers we found as of 5 December 2026. If we missed one or got one wrong, please <a href="https://spies.engr.tamu.edu/">contact the lab</a>.</p>
+</section>
+
+<section class="sec" id="timeline">
+  <h2>Timeline</h2>
+  <ol class="timeline">
+  <li><span class="d">30 Nov 2026</span><span class="t">Anthropic publishes four papers on lattice cryptography, found with unreleased Claude models. The main result is a quantum attack that is far too slow for real keys. (<a href="https://cirg.org/statements/1/">CIRG assessment</a>)</span></li>
+  <li><span class="d">2 Dec 2026</span><span class="t">The NSA tells operators of national security systems to "immediately accelerate" the move to post-quantum cryptography, citing findings that AI companies disclosed privately. ONCD, the NSA and CISA issue a joint statement on the new cryptographic capabilities, and nine technology companies back the government's guidance in a statement of their own. (<a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA</a>, <a href="https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf">joint statement</a>)</span></li>
+  <li><span class="d">3 Dec 2026</span><span class="t">Google says Chrome intends to stop trusting CA keys that use ECDSA P-256 on 15 March 2027. Mozilla says it understands there has been "a substantial advance in classical cryptanalysis" of a widely used public-key system. (<a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/">Google</a>, <a href="https://blog.mozilla.org/en/mozilla/post-quantum-transition/">Mozilla</a>)</span></li>
+  <li><span class="d">3 Dec 2026</span><span class="t">Google Trust Services, whose WE1 and WE2 intermediates sign most of the affected chains, says it will temporarily stop ECDSA issuance until it has new intermediates with P-384 or larger keys, and plans to revoke all its P-256 intermediates within 90 days. (<a href="https://developers.google.com/public-key-infrastructure/updates/december2026-issuing-ca-defaults">Google Trust Services</a>)</span></li>
+  <li><span class="d">5 Dec 2026</span><span class="t">We start checking the same <span data-k="panel_size">…</span> sites every day.</span></li>
+  <li class="future"><span class="d">Early Feb 2027</span><span class="t">Let's Encrypt aims to make post-quantum Merkle Tree Certificates generally available, with no fixed date yet. (<a href="https://letsencrypt.org/2026/12/03/crypto-algorithms.html">Let's Encrypt</a>)</span></li>
+  <li class="future"><span class="d">15 Mar 2027</span><span class="t">Chrome plans to stop trusting certificate chains with a P-256 CA key.</span></li>
+  </ol>
+</section>
+
+<section class="sec" id="signers">
+  <h2>The companies and agencies that asked everyone to move</h2>
+  <p class="prose">The nine companies named in the industry statement of 2 December, as published by <a href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography">Anthropic</a> and <a href="https://openai.com/index/joint-statement-post-quantum-cryptography/">OpenAI</a> (some news reports list eight and leave out Meta), and the three US offices that issued the government's <a href="https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf">joint statement</a> that day: the White House Office of the National Cyber Director (ONCD), the NSA and CISA. ONCD's pages are part of whitehouse.gov, so its row shows whitehouse.gov. We checked each one's main website, so a company can pass here and still fail on its other hosts.</p>
+  <div class="tablewrap"><table class="pqw-table" id="pqw-signers">
+  <thead><tr><th>Organization</th><th>Site</th><th>In Chrome after 15 March</th><th>Key exchange</th><th>Certificate key</th><th>P-256 CA</th></tr></thead>
+  <tbody></tbody></table></div>
+</section>
+
+<section class="sec" id="p256-cas">
+  <h2>Certificate authorities with a P-256 key</h2>
+  <p class="prose">Many site owners do not pick the CA that signs their certificate; their CDN or hosting company does. Most of the affected sites get their certificate from one of a few intermediate CAs, so the fix for thousands of sites sits with a handful of CAs and CDNs. Each affected site counts once, under the lowest P-256 CA on its chain, taken from the name that serves its pages when that name has one.</p>
+  <div class="tablewrap"><table class="pqw-table" id="pqw-ca">
+  <thead><tr><th>P-256 CA certificate</th><th>Operator</th><th class="n">Sites</th><th class="n">Change since previous scan</th><th>Last 14 days</th><th>Most of these sites are served by</th></tr></thead>
+  <tbody></tbody></table></div>
+  <p class="note" id="pqw-newcas"></p>
+</section>
+
+<section class="sec" id="renewal">
+  <h2>When affected sites get new certificates</h2>
+  <p class="prose"><span data-k="renew_before">…</span> of the <span data-k="renew_total">…</span> sites that chain to a P-256 CA key have a certificate that expires before 15 March, so they are due for a new one before the deadline. Whether the new one is still on a P-256 chain depends on which intermediate signs it, and who picks that depends on who manages the certificate: the site, its CDN or hosting company, or its CA. <span id="pqw-gts"></span> The chart shows the week each current certificate expires.</p>
+  <div class="pqw-legend" data-legend="renew"></div>
+  <div class="pqw-chart" id="pqw-renew"></div>
+  <p class="note"><span data-k="renew_after">…</span> certificates expire after 15 March. Those sites need a new certificate early to keep working in Chrome.</p>
+</section>
+
+<section class="sec" id="changes">
+  <h2>Changes since the previous scan</h2>
+  <div id="pqw-changes"></div>
+  <p class="note">The same list is in the <a href="feed.xml">Atom feed</a>.</p>
+</section>
+
+<section class="sec" id="follow">
+  <h2>Follow the tracker</h2>
+  <ul class="plain">
+  <li><b>Weekly summary by email.</b> Every Monday we publish a short summary in our <a href="https://github.com/spies-at-tamu/quantum-safe-tracker-updates/releases">updates repository</a> on GitHub. To get it by email, open the repository, click Watch, choose Custom and tick Releases. Without a GitHub account, follow the same summaries as a <a href="https://github.com/spies-at-tamu/quantum-safe-tracker-updates/releases.atom">feed</a>.</li>
+  <li><b>Daily changes.</b> Sites that moved to a new chain or turned on post-quantum key exchange, as an <a href="feed.xml">Atom feed</a>.</li>
+  <li><b>Key dates.</b> A <a href="dates.ics">calendar file</a> with 15 March 2027 and the other dates in the timeline.</li>
+  <li><b>Ask us to follow your site.</b> <a href="https://github.com/spies-at-tamu/quantum-safe-tracker-updates/issues/new?template=request-site.yml">Open a request</a> with one hostname. We check it right away, reply with the result and check it once a day from then on. Requested sites are not counted in the numbers on this page.</li>
+  </ul>
+</section>
+
+<section class="sec" id="progress">
+  <h2>Progress toward 15 March</h2>
+  <p class="prose">Each red point is one day's count of sites whose chain still has a P-256 CA key. The dashed line falls to zero on the deadline at an even pace; points above it mean the sites we follow are behind that pace.</p>
+  <div class="pqw-chart" id="pqw-burn"></div>
+  <p class="note" data-k="trend_note"></p>
+  <div class="charts">
+    <figure class="fig"><figcaption>Sites with a post-quantum key exchange</figcaption><div class="pqw-legend" data-legend="trend"></div><div class="pqw-chart" id="pqw-trend-pq"></div></figure>
+    <figure class="fig"><figcaption>Sites that chain to a P-256 CA key</figcaption><div class="pqw-legend" data-legend="trend"></div><div class="pqw-chart" id="pqw-trend-ca"></div></figure>
+  </div>
+</section>
+
+<section class="sec" id="hosting">
+  <h2>Who turned on post-quantum key exchange</h2>
+  <p class="prose">Mostly the CDNs, which turned it on for all their customers at once. Sites answered by their own servers, or by servers rented from a large cloud, mostly have not. For a site behind a CDN we see the CDN, not the site's own server behind it.</p>
+  <div class="pqw-legend" data-legend="host"></div>
+  <div class="pqw-chart" id="pqw-host"></div>
+  <p class="note" id="pqw-same-owner" hidden></p>
+  <details class="details"><summary>Show as a table</summary><div class="tablewrap"><table class="pqw-table" id="pqw-host-table"><thead><tr><th>Served by</th><th>Provider</th><th class="n">Sites</th><th class="n">Post-quantum key exchange</th></tr></thead><tbody></tbody></table></div></details>
+</section>
+
+<section class="sec" id="top-p256">
+  <h2>Popular sites with P-256 in the chain</h2>
+  <p class="prose"><span data-k="p256_count">…</span> of the sites that answered have a P-256 key in the certificate or the chain. Only a P-256 key in a CA certificate makes Chrome stop trusting the site. The most popular ones, by Tranco rank:</p>
+  <div class="tablewrap"><table class="pqw-table" id="pqw-p256">
+  <thead><tr><th class="n">Rank</th><th>Site</th><th>Certificate key</th><th>P-256 CA</th><th>Loses Chrome's trust</th><th>Key exchange</th></tr></thead>
+  <tbody></tbody></table></div>
+</section>
+
+<section class="sec" id="larger-scans">
+  <h2>Larger scans</h2>
+  <p class="prose">Once a week we also check the Tranco top 100,000, and from time to time the whole top 1,000,000.</p>
+  <p class="note" id="pqw-panels-note" hidden></p>
+  <div class="tablewrap"><table class="pqw-table" id="pqw-panels">
+  <thead><tr><th>Scan</th><th>Date</th><th class="n">Answered</th><th class="n">Post-quantum key exchange</th><th class="n">P-256 certificate key</th><th class="n">P-256 CA (loses Chrome's trust)</th></tr></thead>
+  <tbody></tbody></table></div>
+</section>
+
+<section class="sec two-col" id="fix">
+  <div>
+    <h2>If you are affected</h2>
+    <ol class="steps">
+    <li><b>Check your chain.</b> With OpenSSL 3.0 or newer, run <code>openssl s_client -connect example.com:443 -servername example.com -showcerts &lt;/dev/null</code> and look at the "a:PKEY" line of every certificate after the first. P-256 shows as <code>EC, (prime256v1)</code> in OpenSSL 3.5 and later and as <code>id-ecPublicKey, 256 (bit)</code> in OpenSSL 3.0 to 3.4. The <code>openssl</code> that comes with macOS (LibreSSL) does not print this line; use OpenSSL from Homebrew. Servers usually do not send the root.</li>
+    <li><b>Get a certificate from a chain without a P-256 CA key</b> before 15 March. Let's Encrypt's ECDSA intermediates use P-384, and a chain whose CA certificates all use RSA is not affected by Chrome's rule. If a CDN or hosting company manages your certificate, the change is on their side, or in your plan's certificate settings if it lets you choose the CA.</li>
+    <li><b>Turn on post-quantum key exchange.</b> It needs TLS 1.3 and a library with ML-KEM, such as OpenSSL 3.5 or Go 1.24. This part does not need a new certificate.</li>
+    </ol>
+    <p class="note">These steps are general. We measure how the web changes; we do not audit individual sites, and fixing them is up to their operators and, where a CDN or hosting company holds the certificate, to that company. How easy it is to change a key or a certificate depends on the server software, the hosting company and the CA, and a new certificate can come with a different chain that has weak points of its own, so check the chain again after any change.</p>
+  </div>
+  <div id="grades">
+    <h2>Grades</h2>
+    <table class="pqw-table grades">
+    <thead><tr><th>Grade</th><th>Key exchange</th><th>Chain</th><th>What it means</th></tr></thead>
+    <tbody>
+    <tr><td><b class="g g-A">A</b></td><td>post-quantum</td><td>no P-256</td><td>Recorded traffic is protected against a future quantum computer, and the Chrome rule does not affect the site. Like every site today, its certificate is still classical.</td></tr>
+    <tr><td><b class="g g-B">B</b></td><td>post-quantum</td><td>P-256</td><td>Recorded traffic is protected against a future quantum computer, but someone who can break P-256 could pose as the site.</td></tr>
+    <tr><td><b class="g g-C">C</b></td><td>classical</td><td>no P-256</td><td>Traffic recorded today could be decrypted later.</td></tr>
+    <tr><td><b class="g g-D">D</b></td><td>classical</td><td>P-256</td><td>Exposed in both ways.</td></tr>
+    </tbody></table>
+    <p class="note">"P-256" here means a P-256 key in the site's own certificate or in a CA certificate above it; a key exchange on P-256 counts as classical. Only a P-256 key in a CA certificate makes Chrome show the warning, so a B or D site keeps Chrome's trust if the P-256 key is only its own. In the grid of the top 1,000 sites, a dark ring marks the sites Chrome will stop trusting.</p>
+  </div>
+</section>
+
+<section class="sec" id="who-fixes">
+  <h2>Who has to act</h2>
+  <p class="prose">Every site that will lose Chrome's trust can avoid it with a new certificate whose chain has no P-256 CA key, and the site does not need a new key of its own for this. If all of them do so before 15 March, Chrome will not warn on any of them. Of the <span data-k="wf_ca">…</span> sites in the latest scan, <span data-k="wf_cdn">…</span> (<span data-k="wf_cdn_pct">…</span>) get their certificate from Cloudflare or Google as part of the CDN service. The CDN picks the intermediate, so these sites change when their CDN does, or when they change their CDN's certificate settings; on Cloudflare, choosing the CA takes a paid certificate or a certificate the site uploads. The other <span data-k="wf_self">…</span> do not get it from Cloudflare or Google; many of them manage their own certificate and can switch without waiting for a CDN. Another <span data-k="wf_leaf">…</span> sites have a P-256 key only in their own certificate; Chrome keeps trusting them, so the deadline needs no change from them.</p>
+  <div class="tablewrap"><table class="pqw-table" id="pqw-whofix">
+  <thead><tr><th>Scan</th><th class="n">Lose Chrome's trust</th><th class="n">Certificate from Cloudflare or Google</th><th class="n">Site gets its own certificate</th><th class="n">P-256 only in the site's own key</th></tr></thead>
+  <tbody></tbody></table></div>
+</section>
+
+<section class="sec" id="limits">
+  <h2>What the scan does not show</h2>
+  <ul class="plain">
+  <li>We test two hosts per site, the bare name and www. (before 7 December, one of them). A company can pass on its homepage and fail on its login or API hosts.</li>
+  <li>We connect over IPv4. A site that answers differently over IPv6 may look different in a browser that uses IPv6.</li>
+  <li>Sites whose certificate already fails in Chrome today (expired, issued for another name, or not chaining to a trusted root) are not counted as losing Chrome's trust on 15 March; Chrome already warns on them.</li>
+  <li>For sites behind a CDN we see the CDN's server, not the site's own server behind it.</li>
+  <li>All percentages count sites, not traffic. A small site counts as much as google.com.</li>
+  <li>We check what the server accepts from a Chrome-like client. Other browsers may offer different options.</li>
+  <li>Whether P-256 is actually broken has not been made public. We report the chains Chrome has said it will stop trusting.</li>
+  <li>Certificate Transparency log signatures and OCSP responses also use ECDSA keys. This page covers the certificate chain only.</li>
+  <li>We build chains to the roots Mozilla trusts for websites. Chrome has its own root store; the two differ by a few dozen roots.</li>
+  </ul>
+</section>
+
+<section class="sec" id="method">
+  <h2>How we measure</h2>
+  <ul class="plain">
+  <li>Every day we make one TLS handshake with each site's bare name and one with its www. name, and offer what Chrome offers: key shares for X25519MLKEM768 and X25519, and, from 7 December, exactly the TLS 1.2 cipher suites Chrome sends (before that, OpenSSL's default list, which also has finite-field Diffie-Hellman). Only if a handshake fails do we try twice more, once offering only classical groups and once more as Chrome does, to tell a server that breaks on post-quantum offers from a one-off failure. We record the key exchange the server picks, the certificate and CA chain it sends, and the matching root in the Mozilla root store. Apart from one request for the home page, to see which of the two names serves it, we request nothing else. Each day's results appear on this page the following day.</li>
+  <li>The sites are the Tranco top 10,000 and every .edu, .gov and .mil domain in the Tranco top 1,000,000 (list of 4 December 2026). The list stays the same so that days can be compared. Sites that people ask us to follow are checked once a day as a separate list and are not part of the numbers on this page.</li>
+  <li>We run the daily scan from more than one network; on 6 December two of them agreed on 99.8% of sites. For 200 random sites, Wireshark captures of the 195 handshakes we recorded agree with our records on the key exchange, and headless Chrome, which reached 198 of the sites, agrees on the key exchange for 197 (the other one switches between servers) and on the P-256 result for all 198. We repeat the Chrome check every week.</li>
+  <li>We count visits to this page with <a href="https://www.goatcounter.com/">GoatCounter</a>, which sets no cookies and does not store IP addresses.</li>
+  <li>Site owners who do not want their site in the daily scan can ask the lab to leave it out.</li>
+  <li>We follow the certificate path the way Chrome builds it: from the site's certificate up through the certificates that actually signed it, fetching a missing intermediate from the address in the certificate, as Chrome does, until we reach a root in the Mozilla root store.</li>
+  <li>Method version 1.1, from 6 December 2026. After cross-checking random samples against OpenSSL's own verifier, real Chrome and Google Public DNS, we now follow the verified path described above, try a failed handshake once more before falling back to classical key exchange, and count only chains that are valid today. The trend charts start on 6 December so that the two versions are not mixed.</li>
+  <li>Method version 1.2, from 7 December 2026. The bare name and www. of a site are often different servers, so we now check both: a site counts by the name that serves its pages, and as chaining to a P-256 CA key if either name does. The name that serves the pages is where the bare name redirects to. When the redirect leaves for another domain, or the request is refused or fails, we keep the name of the day before or, on the first day, the bare name (on 7 December, 2,171 of the 13,133 sites that answered). On 7 December this raised the share with post-quantum key exchange by about 10 points; the trend charts break on that day.</li>
+  <li>Who serves a site comes from its IP address (<a href="https://iptoasn.com/">iptoasn</a> and AWS's published CloudFront ranges).</li>
+  <li>This page shows the latest scan and the last two weeks. Changes are in the <a href="feed.xml">feed</a> and key dates in a <a href="dates.ics">calendar file</a>. To put the countdown on your own page, use <code class="embed" id="pqw-embed">&lt;iframe src="https://spies-at-tamu.github.io/quantum-safe-tracker/widget.html" width="360" height="170" style="border:0" title="Quantum-Safe Web Tracker countdown"&gt;&lt;/iframe&gt;</code></li>
+  </ul>
+  <h3>Beyond this page</h3>
+  <p class="prose">This page shows only part of our measurement. Our study follows the same migration across more layers of the Internet than websites, from more vantage points and further back in time, covers more browsers, and it checks its results in several independent ways. We can share more of it with requesters case by case.</p>
+</section>
+
+<div class="pqw-tip" role="tooltip" hidden></div>
+</main>
+</div>
+
+<footer class="site-foot">
+  <div class="wrap foot-row">
+    <p>© 2026 Mengxiao Wang, Nitesh Saxena, SPIES Lab, Texas A&amp;M University. Data updated <span id="qst-updated">…</span>.</p>
+    <p><a href="#method">Method</a> <a href="feed.xml">Feed</a> <a href="dates.ics">Calendar</a> <a href="https://spies.engr.tamu.edu/">SPIES Lab</a></p>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" defer></script>
+<script src="app.js" defer></script>
+<script data-goatcounter="https://spies-lab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

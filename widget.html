@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum-Safe Web Tracker countdown</title>
+<style>
+html,body{margin:0;height:100%}
+body{background:#111110;color:#f3f2ee;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;border-bottom:3px solid #d93a35;box-sizing:border-box;padding:12px 14px}
+a{color:#c9c8c2;text-decoration:none}a:hover{text-decoration:underline}
+.q{font-weight:600}.q b{color:#ff5a52}
+.cd{font:700 26px/1.1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#ff5a52;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.s{color:#c9c8c2;font-size:12.5px}
+</style></head>
+<body>
+<div class="q">Is the web quantum-safe yet? <b>No.</b></div>
+<div class="cd" id="cd">…</div>
+<div class="s"><span id="left">…</span> sites in the daily list still chain to a P-256 CA key, which Chrome stops trusting on 15 March 2027. <a href="https://spies-at-tamu.github.io/quantum-safe-tracker/" target="_blank" rel="noopener">Quantum-Safe Web Tracker →</a></div>
+<script>
+(function(){
+  var CUT=Date.UTC(2027,2,15);
+  function z(x){return (x<10?"0":"")+x}
+  function tick(){var ms=Math.max(0,CUT-Date.now());document.getElementById("cd").textContent=Math.floor(ms/864e5)+"d "+z(Math.floor(ms/36e5)%24)+"h "+z(Math.floor(ms/6e4)%60)+"m "+z(Math.floor(ms/1e3)%60)+"s";}
+  tick();setInterval(tick,1000);
+  fetch("data.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(d){
+    var s=d.series&&d.series.all,p=s&&s[s.length-1];
+    if(p)document.getElementById("left").textContent=Math.round(p.ca_p256*p.ok).toLocaleString("en-US");
+  });
+})();
+</script>
+<script data-goatcounter="https://spies-lab.goatcounter.com/count" data-goatcounter-settings='{"allow_frame": true}' async src="https://gc.zgo.at/count.js"></script>
+</body></html>

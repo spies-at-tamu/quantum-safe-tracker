@@ -1,0 +1,30 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Quantum-Safe Web Tracker//dates//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Post-quantum web migration dates
+BEGIN:VEVENT
+UID:chrome-p256-announce-2026@quantum-safe-tracker
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20261203
+DTEND;VALUE=DATE:20261204
+SUMMARY:Chrome announces it will stop trusting ECDSA P-256 CA keys
+URL:https://blog.google/security/keeping-https-connections-safe-in-chrome/
+END:VEVENT
+BEGIN:VEVENT
+UID:le-mtc-target-2027@quantum-safe-tracker
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Let's Encrypt target: Merkle Tree Certificates generally available (early February 2027\, target)
+URL:https://letsencrypt.org/2026/12/03/crypto-algorithms.html
+END:VEVENT
+BEGIN:VEVENT
+UID:chrome-p256-cutoff-2027@quantum-safe-tracker
+DTSTAMP:20261205T000000Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+SUMMARY:Chrome stops trusting certificates from ECDSA P-256 CA keys (00:00 UTC)
+URL:https://spies-at-tamu.github.io/quantum-safe-tracker/
+END:VEVENT
+END:VCALENDAR
